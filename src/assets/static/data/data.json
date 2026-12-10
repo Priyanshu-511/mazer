@@ -1,0 +1,31 @@
+{
+  "store": { "name": "ShopPulse", "user": "Priyanshu", "avatar": "assets/static/images/faces/2.jpg" },
+  "kpis": [
+    { "title": "Revenue",   "value": 52300, "prefix": "₹", "trend": 12.4, "icon": "iconly-boldShow",     "color": "purple" },
+    { "title": "Orders",    "value": 389,   "trend": -3.1,                "icon": "iconly-boldProfile",  "color": "blue" },
+    { "title": "Customers", "value": 1240,  "trend": 8.0,                 "icon": "iconly-boldAdd-User", "color": "green" },
+    { "title": "Returns",   "value": 27,    "trend": 1.2,                 "icon": "iconly-boldBookmark", "color": "red" }
+  ],
+  "revenueChart": {
+    "labels": ["Jan","Feb","Mar","Apr","May","Jun"],
+    "series": [{ "name": "2026", "data": [120,200,150,260,310,280] }]
+  },
+  "regions": [
+    { "name": "Europe",    "total": 862,  "color": "#435ebe", "trend": [10,20,15,30,25,40] },
+    { "name": "America",   "total": 375,  "color": "#198754", "trend": [5,12,8,15,10,18] },
+    { "name": "India",     "total": 625,  "color": "#ffc434", "trend": [8,14,20,18,26,30] },
+    { "name": "Indonesia", "total": 1025, "color": "#dc3545", "trend": [20,25,22,35,40,38] }
+  ],
+  "categoryChart": { "labels": ["Electronics","Fashion","Home"], "series": [45,35,20] },
+  "topCustomers": [
+    { "name": "Asha",  "handle": "@asha",  "avatar": "assets/static/images/faces/4.jpg" },
+    { "name": "Ravi",  "handle": "@ravi",  "avatar": "assets/static/images/faces/5.jpg" },
+    { "name": "Meera", "handle": "@meera", "avatar": "assets/static/images/faces/2.jpg" }
+  ],
+  "orders": [
+    { "customer": "Asha",  "category": "Fashion",     "amount": 250, "status": "Paid",    "avatar": "assets/static/images/faces/5.jpg" },
+    { "customer": "Ravi",  "category": "Electronics", "amount": 480, "status": "Pending", "avatar": "assets/static/images/faces/2.jpg" },
+    { "customer": "Meera", "category": "Home",        "amount": 120, "status": "Failed",  "avatar": "assets/static/images/faces/8.jpg" },
+    { "customer": "Kiran", "category": "Fashion",     "amount": 310, "status": "Paid",    "avatar": "assets/static/images/faces/3.jpg" }
+  ]
+}

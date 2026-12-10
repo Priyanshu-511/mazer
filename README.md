@@ -1,136 +1,113 @@
-<h1 align="center">Mazer Dashboard</h1>
+# ShopPulse Sales Dashboard (Customized Mazer Admin)
 
-![Mazer Screenshot](https://user-images.githubusercontent.com/45036724/167523601-9d20fb17-1989-488f-b619-cb53c0db8898.png)
+A customized, data-driven version of the open-source **Mazer** Bootstrap 5 admin dashboard template. Static demo widgets on the main dashboard have been replaced with a dynamic **Sales Overview** interface powered by an external JSON data source (`data.json`) and ES6 JavaScript.
 
-<p align="center">Mazer is an Admin Dashboard Template that can help you develop faster. Made with Bootstrap 5. No jQuery dependency.</p>
-<div align="center">
+---
 
-[![All Contributors](https://img.shields.io/github/contributors/zuramai/mazer)](https://github.com/zuramai/mazer/graphs/contributors)
-![GitHub last commit](https://img.shields.io/github/last-commit/zuramai/mazer.svg)
-![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/zuramai/mazer)
-[![License](https://img.shields.io/github/license/zuramai/mazer.svg)](LICENSE)
+## What Was Changed
 
-</div>
+| File | Purpose |
+| --- | --- |
+| `src/index.html` | Replaced hardcoded profile statistics, charts, and tables with data-bound mount containers (`#kpi-row`, `#chart-revenue`, `#region-list`, `#orders-body`, `#store-user`, `#store-name`, `#store-avatar`, `#top-customers`), added customer search (`#order-search`) and status filter (`#order-status`) controls, and wired local ApexCharts (`assets/extensions/apexcharts/apexcharts.min.js`) + `dashboard-data.js`. |
+| `src/assets/static/data/data.json` | Structured JSON dataset containing store profile info, KPI cards, monthly revenue series, regional sales + sparkline trends, category breakdown, top customers, and recent orders. |
+| `src/assets/static/js/pages/dashboard-data.js` | ES6 dashboard controller that fetches `data.json`, renders all cards/tables/charts via safe DOM APIs, and handles live filtering and error states. |
 
-<p align="center">
-	<a href="http://zuramai.github.io/mazer/demo">Demo Page</a>&nbsp;&nbsp;&nbsp;
-	<a href="http://zuramai.github.io/mazer/docs">Documentation Page</a>&nbsp;&nbsp;&nbsp;
-	<a href="https://github.com/zuramai/mazer/blob/main/README_INDONESIAN.md">Indonesian README</a>&nbsp;&nbsp;&nbsp;
-</p>
+---
 
+## Data Schema & Application Logic
+---
 
-## Installation
+## Customizations (ShopPulse Sales Dashboard)
 
-### Using a ready-made built (recommended)
+This fork extends the Mazer dashboard into a **data-driven Sales Overview** powered by an external JSON file (`data.json`) and ES6 JavaScript.
 
-Download the latest release from the [releases page](https://github.com/zuramai/mazer/releases "releases page").
-Open the index HTML file and explore the source code.
+### What Was Changed
 
-### Building yourself
+| File | Purpose |
+| --- | --- |
+| `src/index.html` | Replaced static profile statistics, charts, and tables with dynamic mount containers (`#kpi-row`, `#chart-revenue`, `#region-list`, `#orders-body`, `#store-user`, `#store-name`, `#store-avatar`, `#top-customers`), added customer search (`#order-search`) and status filter (`#order-status`) controls, and wired local ApexCharts (`assets/extensions/apexcharts/apexcharts.min.js`) + `dashboard-data.js`. |
+| `src/assets/static/data/data.json` | JSON dataset storing store profile metadata, KPI cards, monthly revenue series, regional sales + sparkline trends, category breakdown, top customers, and recent orders. |
+| `src/assets/static/js/pages/dashboard-data.js` | ES6 controller that fetches `data.json`, builds DOM nodes safely, renders ApexCharts visualizations, and handles live order filtering and error states. |
 
-1. Clone the repository 
+### Data & Rendering Logic
+
+- **Async Data Loading:** On `DOMContentLoaded`, `loadData()` fetches `assets/static/data/data.json` (served by Vite from `src/assets/static/data/data.json`) and shows an inline Bootstrap alert in `#kpi-row` if loading fails.
+- **Safe DOM Updates:** Helper functions `el()` and `img()` create elements using `document.createElement` and `textContent` rather than raw `innerHTML` interpolation.
+- **Component Hydration:**
+  - `renderStore()` & `renderTopCustomers()` populate the store profile card and top customers list.
+  - `renderKpis()` renders responsive KPI cards with `en-IN` number formatting and trend indicators (`▲` / `▼`).
+  - `renderCharts()` & `renderRegions()` render the revenue area chart (`#chart-revenue`), category donut chart (`#chart-category`), and regional sparklines via `ApexCharts` (with a fallback warning if `ApexCharts` is missing).
+- **Live Filtering:** `setupFilters()` listens to `input` on `#order-search` and `change` on `#order-status` to filter orders by customer name and status (`Paid`, `Pending`, `Failed`), showing an empty-state row when no records match.
+
+### Production Build & Preview
+
 ```sh
-git clone https://github.com/zuramai/mazer
+npm run build
+npm run preview
 ```
 
-2. Install dependencies
-```sh
-yarn install
-# OR
-npm install
-```
+---
 
-3. Run it locally
-```sh
-npm run dev
-```
+### 1. Data Source (`src/assets/static/data/data.json`)
+`viteStaticCopy` in `vite.config.js` copies `src/assets/static/` to `assets/static/`, making the JSON available at `assets/static/data/data.json` in both dev and production builds.
 
-4. Open `http://localhost:5173` in your browser
+Top-level keys:
+- `store` — `{ name, user, avatar }` for the store/user summary card.
+- `kpis` — Array of `{ title, value, prefix?, trend, icon, color }` for the 4 KPI cards.
+- `revenueChart` — `{ labels, series }` for the main area chart.
+- `regions` — Array of `{ name, total, color, trend }` for regional sales totals and sparkline charts.
+- `categoryChart` — `{ labels, series }` for the category donut chart.
+- `topCustomers` — Array of `{ name, handle, avatar }` for the top customers widget.
+- `orders` — Array of `{ customer, category, amount, status, avatar }` for the filterable orders table.
 
-### Building with Docker
+### 2. Rendering & Filtering Logic (`src/assets/static/js/pages/dashboard-data.js`)
+- **Async Fetching:** On `DOMContentLoaded`, `loadData()` fetches `assets/static/data/data.json` with `fetch()` and validates `res.ok`. On failure, an inline Bootstrap alert is rendered inside `#kpi-row`.
+- **Safe DOM Construction:** Elements are built with `document.createElement` and `textContent` (`el()` and `img()` helpers) rather than string-interpolated `innerHTML`, avoiding XSS issues with external data.
+- **KPI & Card Hydration:**
+  - `renderStore(d.store)` populates the user/store card.
+  - `renderKpis(d.kpis)` builds responsive Bootstrap grid cards with formatted `en-IN` numbers and directional trend indicators (`▲` / `▼`).
+  - `renderTopCustomers(d.topCustomers)` populates the customer list.
+- **Charts (`ApexCharts`):**
+  - `renderCharts(d)` initializes the `#chart-revenue` area chart and `#chart-category` donut chart.
+  - `renderRegions(d.regions)` creates each regional header and renders an inline sparkline area chart.
+  - If `ApexCharts` is unavailable, a warning alert is shown in `#chart-revenue`.
+- **Live Order Search & Status Filter:**
+  - `setupFilters(d.orders)` listens to `input` on `#order-search` and `change` on `#order-status`, filtering orders by customer name and status (`Paid`, `Pending`, `Failed`) and re-rendering `#orders-body` (with an empty-state row when no orders match).
 
-- Clone the repository `git clone https://github.com/zuramai/mazer`
-- Make sure you have Docker installed and run:
-    - `docker build -t mazer-frontend .`
-    - `docker run -it -d -p 5173:80 --name mazer mazer-frontend`
-    - Open `http://localhost:5173`
-### Using CDN 
-Simple example using CDN from [jsdelivr.net](https://www.jsdelivr.com/).
+---
 
-```html
-<!DOCTYPE html>
-<html lang="en">
+## Setup & Running Locally
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Mazer Admin Dashboard</title>
+### Prerequisites
+- Node.js (v18+ recommended) and `npm`
 
-    <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/svg/favicon.svg" type="image/x-icon">
+### Commands
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app-dark.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/iconly.css">
-</head>
+1. **Install dependencies**
+   ```sh
+   npm install
+   ```
 
-<body>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/initTheme.js"></script>
-    <!-- Start content here -->
+2. **Start the development server**
+   ```sh
+   npm run dev
+   ```
+   Open the local URL printed by Vite (typically `http://localhost:5173`).
 
-    <!-- End content -->
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/components/dark.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+3. **Build for production**
+   ```sh
+   npm run build
+   ```
+   Outputs the compiled static site into `dist/`.
 
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/js/app.js"></script>
+4. **Preview the production build**
+   ```sh
+   npm run preview
+   ```
 
-    <!-- Need: Apexcharts -->
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/extensions/apexcharts/apexcharts.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/pages/dashboard.js"></script>
-</body>
+---
 
-</html>
-```
+## Credits & License
 
-#### CDN Prefix
-
-You can use the url with a prefix like this:
-```
-https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo
-```
-
-A simple example:
-```
-https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app.css
-```
-
-## Community Mazer-based open sources
-
-- [CodeIgniter 4](https://github.com/irsyadulibad/mazer-codeigniter) by [@irsyadulibad](https://github.com/irsyadulibad)
-- [Laravel Mazer Starter](https://github.com/billalxcode/laravel-mazer-starter) by [@billalxcode](https://github.com/billalxcode)
-- [Nuxt](https://github.com/fzn0x/mazer-nuxt) by [@fzn0x](https://github.com/fzn0x)
-- [React JS Component Library](https://github.com/fachryansyah/react-mazer-ui) by [@fachryansyah](https://github.com/fachryansyah/)
-- [Adonisjs 5](https://github.com/afman42/mazer-adonisjs) by [@afman42](https://github.com/afman42/)
-- [Django](https://github.com/bimbims125/mazer-django) by [@bimbims125](https://github.com/bimbims125/)
-- [Flask](https://github.com/antheiz/mazer-flask) by [@antheiz](https://github.com/antheiz/)
-- [Symfony 6.3 (Mazer 2.1.0)](https://github.com/TheoD02/mazer-symfony-6.3/tree/mazer-2.1.0) by [@theod02](ttps://github.com/TheoD02)
-- [Spring-Thymeleaf](https://github.com/deyhay-enterprise/spring-project-mazer-template) by [@hi-rullah](https://github.com/hi-rullah)
-- [Ruby on Rails](https://github.com/noesya/mazer-rails) by [@noesya](https://github.com/noesya)
-- [Yii2](https://github.com/anovsiradj/yii2-theme-mazer) by [@anovsiradj](https://github.com/anovsiradj)
-- [Next JS](https://github.com/dipras/next-mazer) by [@dipras](https://github.com/dipras)
-- Did you make in another framework or tools? Open up Pull Requests and put yours here! 😃
-
-## Contributing
-
-Please follow [Contributing Guide](./CONTRIBUTING.md) before contributing.
-
-## License
-
-Mazer is under [MIT License](./LICENSE).
-
-## Author
-
-Mazer is created by <a href="https://saugi.me">Saugi</a>.
-
-## Sponsors
-
-![zuramai's sponsors](https://raw.githubusercontent.com/zuramai/static/main/sponsors.svg)
+- Built on top of **Mazer** by [Saugi](https://saugi.me) (`https://github.com/zuramai/mazer`).
+- Licensed under the [MIT License](./LICENSE).
